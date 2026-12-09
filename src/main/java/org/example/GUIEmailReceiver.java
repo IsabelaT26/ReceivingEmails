@@ -1,5 +1,4 @@
 package org.example;
-
 import javax.swing.*;
 import java.awt.*;
 
@@ -56,6 +55,37 @@ public class GUIEmailReceiver{
         unreadEmailsArea.setText("The list of unread emails will appear here.");
         panel.add(readingEmailScrollPane, BorderLayout.SOUTH);
         readingEmailArea.setText("Click on an email and it will show up here.");
+
+        JButton fetchButton = new JButton("Fetch unread emails");
+        panel.add(fetchButton, BorderLayout.EAST);
+
+        fetchButton.addActionListener(event -> {
+            unreadEmailsArea.setText("Fetching unread emails...");
+            // Call your email receiver here.
+            String serverString = serverField.getText().strip();
+
+            if (serverString.isEmpty()) {
+                JOptionPane.showMessageDialog(frame, "Enter an SMTP server.");
+                return;
+            }
+
+            int portNumber;
+            try {
+                portNumber = Integer.parseInt(portField.getText().strip());
+                if (portNumber < 1 || portNumber > 65535) {
+                    throw new NumberFormatException();
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(frame, "Enter a port number from 1 to 65535.");
+                return;
+            }
+
+            EmailReader.readMessages(serverString, portNumber, usernameField.getText(), new String(passwordField.getPassword()));
+
+            System.out.println("Connection estblished");
+        });
+
+        frame.getRootPane().setDefaultButton(fetchButton);
 
 
         frame.setSize(600,500);
